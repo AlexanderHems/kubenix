@@ -19,6 +19,12 @@ in
   verify ? false
 , # pass --devel to helm chart
   devel ? false
+, # debugggung with registry if oci
+  registry
+,
+  username
+,
+  password
 ,
 }:
 stdenvNoCC.mkDerivation {
@@ -26,6 +32,8 @@ stdenvNoCC.mkDerivation {
 
   buildCommand = ''
     export HOME="$PWD"
+    echo "login helm registry"
+    ${ if registry == null then "" else "echo '${password}' | helm registry login --password-stdin --username ${username} ${registry}" }
     echo "adding helm repo"
     ${ if repo == null then "" else "helm repo add repository ${repo}" }
     echo "pull helm chart"
